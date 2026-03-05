@@ -1,0 +1,215 @@
+---
+title: 'Understanding Goroutines: Lightweight Concurrency'
+description: 'A comprehensive guide to understanding goroutines in Go, exploring how they achieve parallelism and handle concurrency efficiently within a single process.'
+date: '2026-03-05'
+author: 'Debasish Nandi'
+tags: ['golang', 'concurrency', 'goroutines', 'programming']
+category: 'programming'
+featured: true
+draft: false
+---
+
+# Understanding Goroutines: Lightweight Concurrency
+
+Goroutines are light-weight threads of execution within a single process. They are commonly used in Go to achieve parallelism and handle concurrency. The simplicity and efficiency of goroutines make them a popular choice for concurrent programming in Go.
+
+Hold on, let's reflect on the first statement a little.
+
+## What Makes Goroutines Special?
+
+**Goroutines are Light-Weight:** because they require much less stack space and overhead. They occupy less stack space in memory which is typically in the range of kilo-bytes. And they are managed and scheduled by the Go Runtime which reduces the cost of spawning and management of new threads.
+
+**Threads Of Execution:** Goroutines can be comparable to threads, but that's not exactly the case...
+
+Goroutines may or may not spawn new threads. When a new goroutine is created, the Go runtime decides whether to run it on an existing thread or create a new one, depending on the current system load and other factors.
+
+**Within a Single Process:** Goroutines are designed to run within a single process for several reasons like:
+
+<article>
+→ **Efficient resource usage** by reducing the overhead of duplicating these resources for each separate process
+
+→ **Better communication** as within a single process threads can communicate with each other directly without the overhead of inter-process communication mechanisms such as pipes or sockets
+
+→ And lastly **Simpler concurrency model** as the Go runtime provides tools to manage the scheduling and coordination of goroutines
+</article>
+
+## Creating Goroutines
+
+Therefore goroutine is a powerful feature provided by golang to achieve concurrency and parallelism. Goroutines are created by simply using the keyword `go` along with the function name which you want to run in a separate goroutine. Goroutines are WAYYY more cheaper than threads, hence you can spawn millions of goroutines at once.
+
+## A Practical Example
+
+Let's consider this situation: you are in relationship management and you have multiple tasks which are unrelated from each other to complete. You do not lack in the availability of subordinates. 🤔 You may be able to complete the tasks in an orderly fashion one-by-one. Let's say the below program represents those tasks:
+
+```go
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func Processing(url string) {
+	// duration of the task
+	<-time.After(1 * time.Second)
+	fmt.Println("Task", url, "was completed successfully")
+}
+
+func main() {
+	start := time.Now()
+
+	tasks := []string{
+		"Audit Documents",
+		"Send Acceptance Mail",
+		"Credit Points",
+		"Request Support",
+		"Plan Visits",
+	}
+
+	for _, task := range tasks {
+		Processing(task)
+	}
+
+	fmt.Println("\nExecution Runtime:", time.Since(start))
+}
+
+// OUTPUT:
+// --------------------------------------------------------
+// Task Audit Documents was completed successfully
+// Task Send Acceptance Mail was completed successfully
+// Task Credit Points was completed successfully
+// Task Request Support was completed successfully
+// Task Plan Visits was completed successfully
+//
+// Execution Runtime: 5s
+```
+
+In this example, we observe that we are able to complete all the tasks. But here the problem is we were not able to use all our resources properly.
+
+You had plenty of subordinates to take up your task and complete the work for you but you weren't able to utilize them properly.
+
+## Using Goroutines
+
+This time we are going to use our subordinates called goroutines to complete the tasks for us. To accomplish this we are going to add the keyword `go` in front of the Processing() function call.
+
+```go
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func Processing(url string) {
+	// duration of the task
+	<-time.After(1 * time.Second)
+	fmt.Println("Task", url, "was completed successfully")
+}
+
+func main() {
+	start := time.Now()
+
+	tasks := []string{
+		"Audit Documents",
+		"Send Acceptance Mail",
+		"Credit Points",
+		"Request Support",
+		"Plan Visits",
+	}
+
+	for _, task := range tasks {
+		go Processing(task)
+	}
+
+	fmt.Println("\nExecution Runtime:", time.Since(start))
+}
+
+// OUTPUT:
+// --------------------------------------------------------
+//
+// Execution Runtime: 0ms
+```
+
+Strange 🤨, why didn't we get any output from the functions that were called?
+
+To explain this we need to first understand **Scheduling in Go**.
+
+## Understanding Go Runtime
+
+Go runtime is the underlying system that manages and schedules the execution of go programs. They are not like our process schedulers from Operating Systems.
+
+Go Runtime is responsible for the following:
+
+**Memory management:** The Go runtime manages the memory used by a Go program, including the allocation and release of memory for objects and variables, as well as garbage collection to reclaim unused memory.
+
+**Goroutine scheduling:** The Go runtime schedules the execution of goroutines within a single process, ensuring that each goroutine gets enough CPU time and memory.
+
+**Channel communication:** The Go runtime provides the infrastructure for goroutines to communicate with each other using channels, including buffered and unbuffered channels.
+
+**Deadlock detection:** The Go runtime detects and resolves deadlocks, which can occur when multiple goroutines are waiting for each other to complete and are unable to continue.
+
+**Concurrent programming:** The Go runtime provides a simple and efficient model for concurrent programming, with a focus on writing concurrent programs that are easy to understand and maintain.
+
+## The Main Goroutine
+
+So, to enable efficient usage of all the resources in a go program, the go runtime spawns the `main thread` as a Goroutine as well.
+
+This means that the `main thread` itself does not wait for the other threads to complete their execution, before it terminates. We can create a temporary illusion of waiting for the threads by making the main thread wait for a few seconds.
+
+```go
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func Processing(url string) {
+	<-time.After(1 * time.Second)
+	fmt.Println("Task", url, "was completed successfully")
+}
+
+func main() {
+	start := time.Now()
+
+	tasks := []string{
+		"Audit Documents",
+		"Send Acceptance Mail",
+		"Credit Points",
+		"Request Support",
+		"Plan Visits",
+	}
+
+	for _, task := range tasks {
+		go Processing(task)
+	}
+
+	<-time.After(1010 * time.Millisecond) // wait for 1.01 seconds
+
+	fmt.Println("\nExecution Runtime:", time.Since(start))
+}
+
+// OUTPUT:
+// --------------------------------------------------------
+// Task Audit Documents was completed successfully
+// Task Send Acceptance Mail was completed successfully
+// Task Credit Points was completed successfully
+// Task Request Support was completed successfully
+// Task Plan Visits was completed successfully
+//
+// Execution Runtime: 1.01s
+```
+
+😊 That's more efficient than before! You were able to use your subordinates to reduce and split your workload. And additionally you were able to bring the completion time down to a considerable point as well. That's an achievement. You could pat your shoulder and move on with this knowledge right now.
+
+## Beyond Basic Goroutines
+
+But this program is still far from efficient. In real world scenario we cannot expect things to be completed with this certainty, and sometimes we cannot expect all the functions to be returning successfully as well.
+
+These uncertainties in execution time of a goroutine can be handled by the use of **wait groups**. And uncertainty in the completion of the goroutine can be handled by **context**. Do check them out if you need to know how they are helpful in these cases. 😊
+
+## Conclusion
+
+How your Goroutines run depends on the architecture of your program. Go provides modules that developers require to have total control over the execution of the code.
+
+Go is made to refactor, the initial drafts of the code may not be perfect. But they improve with the number of iterations of change. ヾ(≧▽≦*)o

@@ -1,0 +1,107 @@
+---
+title: 'Getting Started with Next.js 15 and App Router'
+description: "Learn how to build modern web applications with Next.js 15's powerful App Router, server components, and the latest React features."
+date: '2026-03-01'
+author: 'Debasish Nandi'
+tags: ['nextjs', 'react', 'tutorial', 'web-development']
+category: 'web-development'
+featured: true
+draft: false
+---
+
+# Getting Started with Next.js 15 and App Router
+
+Next.js 15 introduces powerful new features that make building modern web applications easier and more efficient. In this guide, we'll explore the App Router and how it compares to the traditional Pages Router.
+
+## What's New in Next.js 15?
+
+Next.js 15 brings several exciting improvements:
+
+- **React Server Components by default** - Better performance and smaller bundle sizes
+- **Improved caching** - More predictable and efficient data fetching
+- **Enhanced TypeScript support** - Better type inference and error messages
+- **Turbopack improvements** - Faster development builds
+
+## App Router vs Pages Router
+
+The App Router is the new recommended way to build Next.js applications. Here's why:
+
+### Server Components
+
+By default, all components in the App Router are Server Components. This means they run on the server and don't ship JavaScript to the client:
+
+```tsx
+// This is a Server Component by default
+export default function HomePage() {
+  return (
+    <div>
+      <h1>Welcome to Next.js 15</h1>
+      <p>This component runs on the server!</p>
+    </div>
+  );
+}
+```
+
+### Client Components
+
+When you need interactivity, you can opt-in to Client Components using the `'use client'` directive:
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+
+export default function Counter() {
+  const [count, setCount] = useState(0);
+
+  return <button onClick={() => setCount(count + 1)}>Count: {count}</button>;
+}
+```
+
+## File-based Routing
+
+The App Router uses a file-based routing system that's intuitive and powerful:
+
+- `app/page.tsx` → `/`
+- `app/blog/page.tsx` → `/blog`
+- `app/blog/[slug]/page.tsx` → `/blog/:slug`
+
+## Static Site Generation
+
+Next.js 15 makes it easy to generate static sites:
+
+```javascript
+// next.config.js
+const nextConfig = {
+  output: 'export', // Enable static export
+  basePath: '/my-app', // Optional base path
+  images: {
+    unoptimized: true, // Required for static export
+  },
+};
+
+module.exports = nextConfig;
+```
+
+## Key Benefits
+
+1. **Better Performance** - Server Components reduce JavaScript sent to the client
+2. **Improved SEO** - Server-side rendering by default
+3. **Simplified Data Fetching** - Async components make data fetching cleaner
+4. **Automatic Code Splitting** - Only load what's needed
+
+## Best Practices
+
+Here are some best practices when working with Next.js 15:
+
+- Use Server Components by default
+- Only mark components as `'use client'` when needed
+- Leverage the built-in caching strategies
+- Use TypeScript for better type safety
+- Optimize images with `next/image`
+
+## Conclusion
+
+Next.js 15 with the App Router represents a significant step forward in web development. The combination of Server Components, improved performance, and developer experience makes it an excellent choice for modern web applications.
+
+Ready to get started? Check out the [official Next.js documentation](https://nextjs.org/docs) for more details!

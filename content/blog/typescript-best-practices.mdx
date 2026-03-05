@@ -1,0 +1,189 @@
+---
+title: 'TypeScript Best Practices for React Developers'
+description: 'Discover essential TypeScript patterns and best practices that will help you write more maintainable and type-safe React applications.'
+date: '2026-02-28'
+author: 'Debasish Nandi'
+tags: ['typescript', 'react', 'best-practices', 'tutorial']
+category: 'programming'
+featured: true
+draft: false
+---
+
+# TypeScript Best Practices for React Developers
+
+TypeScript has become the standard for building robust React applications. Let's explore some best practices that will help you write better, more maintainable code.
+
+## 1. Use Interface for Props
+
+When defining component props, prefer `interface` over `type`:
+
+```tsx
+// ✅ Recommended
+interface ButtonProps {
+  label: string;
+  onClick: () => void;
+  variant?: 'primary' | 'secondary';
+  disabled?: boolean;
+}
+
+export default function Button({
+  label,
+  onClick,
+  variant = 'primary',
+  disabled = false,
+}: ButtonProps) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`btn btn-${variant}`}
+    >
+      {label}
+    </button>
+  );
+}
+```
+
+## 2. Leverage Type Inference
+
+Let TypeScript infer types when possible:
+
+```tsx
+// ❌ Redundant
+const [count, setCount] = useState<number>(0);
+
+// ✅ Better
+const [count, setCount] = useState(0);
+```
+
+## 3. Use Discriminated Unions
+
+For complex state management, discriminated unions are powerful:
+
+```tsx
+type LoadingState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'success'; data: string[] }
+  | { status: 'error'; error: string };
+
+function DataComponent({ state }: { state: LoadingState }) {
+  switch (state.status) {
+    case 'idle':
+      return <div>Click to load</div>;
+    case 'loading':
+      return <div>Loading...</div>;
+    case 'success':
+      return (
+        <ul>
+          {state.data.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      );
+    case 'error':
+      return <div>Error: {state.error}</div>;
+  }
+}
+```
+
+## 4. Generic Components
+
+Create reusable components with generics:
+
+```tsx
+interface ListProps<T> {
+  items: T[];
+  renderItem: (item: T) => React.ReactNode;
+}
+
+function List<T>({ items, renderItem }: ListProps<T>) {
+  return (
+    <ul>
+      {items.map((item, index) => (
+        <li key={index}>{renderItem(item)}</li>
+      ))}
+    </ul>
+  );
+}
+
+// Usage
+<List items={[1, 2, 3]} renderItem={(num) => <span>{num * 2}</span>} />;
+```
+
+## 5. Strict Null Checks
+
+Always enable strict null checks in your `tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "strict": true,
+    "strictNullChecks": true
+  }
+}
+```
+
+## 6. Use `as const` for Literal Types
+
+When you want exact literal types:
+
+```tsx
+const SIZES = ['small', 'medium', 'large'] as const;
+type Size = (typeof SIZES)[number]; // 'small' | 'medium' | 'large'
+
+interface BoxProps {
+  size: Size;
+}
+```
+
+## 7. Avoid Type Assertions
+
+Type assertions (`as`) should be a last resort:
+
+```tsx
+// ❌ Avoid
+const data = response as UserData;
+
+// ✅ Better - use type guards
+function isUserData(data: unknown): data is UserData {
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    'name' in data &&
+    'email' in data
+  );
+}
+
+if (isUserData(response)) {
+  // response is now typed as UserData
+  console.log(response.name);
+}
+```
+
+## 8. Return Types for Hooks
+
+Explicitly type the return value of custom hooks:
+
+```tsx
+function useCounter(initialValue = 0): [number, () => void, () => void] {
+  const [count, setCount] = useState(initialValue);
+
+  const increment = () => setCount((c) => c + 1);
+  const decrement = () => setCount((c) => c - 1);
+
+  return [count, increment, decrement];
+}
+```
+
+## Conclusion
+
+These TypeScript patterns will help you build more robust and maintainable React applications. Remember:
+
+- Let TypeScript infer types when possible
+- Use discriminated unions for complex state
+- Prefer interfaces for object shapes
+- Enable strict mode
+- Avoid type assertions when possible
+
+Happy coding! 🚀
