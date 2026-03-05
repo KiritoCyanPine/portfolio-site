@@ -7,12 +7,12 @@ export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
 
   const navLinks = [
-    { href: '/portfolio-site#home', label: 'Home', isHash: true },
-    { href: '/portfolio-site#skills', label: 'Skills', isHash: true },
-    { href: '/portfolio-site#experience', label: 'Experience', isHash: true },
-    { href: '/portfolio-site#projects', label: 'Projects', isHash: true },
+    { href: '#home', label: 'Home', isHash: true },
+    { href: '#skills', label: 'Skills', isHash: true },
+    { href: '#experience', label: 'Experience', isHash: true },
+    { href: '#projects', label: 'Projects', isHash: true },
     { href: '/blog', label: 'Blog', isHash: false },
-    { href: '/portfolio-site#contact', label: 'Contact', isHash: true },
+    { href: '#contact', label: 'Contact', isHash: true },
   ];
 
   return (
