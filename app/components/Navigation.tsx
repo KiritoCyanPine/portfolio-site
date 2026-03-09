@@ -12,6 +12,7 @@ export default function Navigation() {
     { href: '/#experience', label: 'Experience', isHash: true },
     { href: '/#projects', label: 'Projects', isHash: true },
     { href: '/blog', label: 'Blog', isHash: false },
+    { href: '/learning-path', label: 'Learn with me!', isHash: false },
     { href: '/#contact', label: 'Contact', isHash: true },
   ];
 
