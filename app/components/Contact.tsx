@@ -142,6 +142,30 @@ export default function Contact() {
             ))}
           </div>
 
+          {/* Download Resume Button */}
+          <div className="flex justify-center mb-12">
+            <a
+              href="/resume/DEBASISH_NANDI_Bangalore.pdf"
+              download="Debasish_Nandi_Resume.pdf"
+              className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-green-500 to-teal-600 text-white rounded-lg hover:from-green-600 hover:to-teal-700 transition-all transform hover:scale-105 shadow-lg hover:shadow-xl font-semibold text-lg"
+            >
+              <svg
+                className="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+              </svg>
+              Download my resume!
+            </a>
+          </div>
+
           {/* Additional Message */}
           <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-8 text-white text-center">
             <h3 className="text-2xl font-bold mb-4">
